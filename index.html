@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Prompt 管理器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<meta name="description" content="Prompt 管理器"/>
+<!-- App Info: Prompt Manager v1.1, MIT License, author: Gemini, 2024 -->
+<style>
+:root {
+    --font-serif: 'Cormorant Garamond', serif;
+    --font-sans: 'Inter', sans-serif;
+    --radius: 0; /* Sharp corners for high-fashion look */
+
+    /* Light Theme - High-grade Gray */
+    --bg-light: #e8e8e8;
+    --card-bg-light: #fdfdfd;
+    --text-primary-light: #050505;
+    --text-secondary-light: #555;
+    --accent-gold-light: #a8853e;
+    --border-light: #d1d1d1;
+    --shadow-color-light: 0, 0%, 0%;
+
+    /* Dark Theme - Charcoal & Gold */
+    --bg-dark: #1a1a1a;
+    --card-bg-dark: #212121;
+    --text-primary-dark: #f0f0f0;
+    --text-secondary-dark: #888;
+    --accent-gold-dark: #d4b270;
+    --border-dark: #333;
+    --shadow-color-dark: 0, 0%, 0%;
+}
+
+/* Theme application logic */
+:root {
+    --bg: var(--bg-light);
+    --card-bg: var(--card-bg-light);
+    --text-primary: var(--text-primary-light);
+    --text-secondary: var(--text-secondary-light);
+    --accent-gold: var(--accent-gold-light);
+    --border: var(--border-light);
+    --shadow-color: var(--shadow-color-light);
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        --bg: var(--bg-dark);
+        --card-bg: var(--card-bg-dark);
+        --text-primary: var(--text-primary-dark);
+        --text-secondary: var(--text-secondary-dark);
+        --accent-gold: var(--accent-gold-dark);
+        --border: var(--border-dark);
+        --shadow-color: var(--shadow-color-dark);
+    }
+}
+body[data-theme="light"] {
+    --bg: var(--bg-light);
+    --card-bg: var(--card-bg-light);
+    --text-primary: var(--text-primary-light);
+    --text-secondary: var(--text-secondary-light);
+    --accent-gold: var(--accent-gold-light);
+    --border: var(--border-light);
+    --shadow-color: var(--shadow-color-light);
+}
+body[data-theme="dark"] {
+    --bg: var(--bg-dark);
+    --card-bg: var(--card-bg-dark);
+    --text-primary: var(--text-primary-dark);
+    --text-secondary: var(--text-secondary-dark);
+    --accent-gold: var(--accent-gold-dark);
+    --border: var(--border-dark);
+    --shadow-color: var(--shadow-color-dark);
+}
+
+/* Base & Typography */
+body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+}
+header {
+    position: sticky; top: 0; z-index: 10;
+    background: hsla(0, 0%, 95%, 0.8);
+    backdrop-filter: saturate(180%) blur(8px);
+    border-bottom: 1px solid var(--border);
+}
+body[data-theme="dark"] header { background: hsla(0, 0%, 10%, 0.8); }
+nav {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px; padding: 0 2rem; max-width: 1400px; margin: 0 auto;
+    font-family: var(--font-sans);
+}
+nav a { text-decoration: none; color: var(--text-secondary); font-weight: 500; }
+main { padding: 2rem 1rem; max-width: 1200px; margin: 0 auto; }
+
+h1, h2, h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0;
+}
+h1 { font-size: 3.5rem; font-weight: 700; text-align: center; margin: 2rem 0 3rem; line-height: 1.1; }
+h1 small { display: block; font-family: var(--font-sans); font-size: 1rem; text-transform: none; letter-spacing: normal; color: var(--text-secondary); margin-top: 1rem; font-weight: 400; }
+
+/* Layout & Sections */
+section { background: none; border: none; box-shadow: none; border-radius: 0; padding: 3rem 1rem; border-top: 1px solid var(--border); }
+.card { background: transparent; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; }
+
+/* Forms */
+label { font-family: var(--font-sans); font-weight: 500; color: var(--text-secondary); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; }
+input, textarea, select { width: 100%; padding: 0.875rem 0; font-size: 1rem; font-family: var(--font-sans); border: none; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; color: var(--text-primary); }
+input:focus, textarea:focus, select:focus { outline: none; border-bottom-color: var(--accent-gold); }
+
+/* Buttons */
+button, .btn-primary, .btn-secondary {
+    padding: 0.75rem 2rem; font-size: 0.875rem; font-weight: 600; font-family: var(--font-sans);
+    border: 1px solid var(--text-primary); border-radius: var(--radius); cursor: pointer;
+    text-transform: uppercase; letter-spacing: 0.1em; background: transparent; color: var(--text-primary);
+    transition: all 0.3s ease;
+}
+.btn-primary { background: var(--text-primary); color: var(--bg); }
+.btn-primary:hover { background: var(--accent-gold); border-color: var(--accent-gold); color: #fff; }
+.btn-secondary:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+button:disabled { background: var(--border); border-color: var(--border); color: var(--text-secondary); cursor: not-allowed; }
+
+/* Tags / Chips */
+.tags span, .chips span { display: inline-block; background: transparent; color: var(--text-secondary); padding: 0.25rem 0; margin: 0.25rem 0.5rem 0.25rem 0; border-radius: 0; font-size: 0.875rem; font-weight: 500; border-bottom: 1px solid var(--border); }
+.tags span[data-tag]:hover { color: var(--accent-gold); border-bottom-color: var(--accent-gold); cursor: pointer; }
+
+/* Other components */
+#toast { background: var(--text-primary); color: var(--bg); padding: 1rem 2rem; border-radius: 0; }
+#backTop { background: var(--text-primary); color: var(--bg); border-radius: 0; }
+mark { background: hsla(40, 45%, 70%, 0.3); color: inherit; padding: 0.1em 0.2em; }
+.pagination button { background: transparent; border: 1px solid var(--border); color: var(--text-primary); }
+.pagination button:disabled { background: var(--text-primary); color: var(--bg); border-color: var(--text-primary); }
+
+.hidden { display: none !important; }
+#onboarding div, #helpModal div { background: var(--bg); border: 1px solid var(--border); border-radius: 0; }
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="主導覽">
+ <div>
+  <a href="#editor">新增/編輯</a>
+  <a href="#history">歷史紀錄</a>
+  <a href="#settings">設定/帳號</a>
+ </div>
+ <div>
+  <span id="loginStatus" aria-live="polite">未登入（本機模式）</span>
+  <button id="themeToggle" aria-label="切換主題" class="btn-secondary">🌓</button>
+ </div>
+</nav>
+</header>
+<main>
+<section id="editor">
+ <h1>新增/編輯 <small style="font-size:.75rem;color:var(--color-muted);">保存你的靈感</small></h1>
+ <form id="promptForm" aria-describedby="formHint">
+  <p id="formHint" style="color:var(--color-muted);">Ctrl/Cmd+S 儲存，n 新增，/ 搜尋</p>
+  <label for="date">日期</label>
+  <input type="date" id="date" required/>
+  <label for="name">名稱</label>
+  <input id="name" placeholder="選填"/>
+  <label for="author">作者</label>
+  <input id="author"/>
+  <label for="tags">標籤（逗號或空白分隔）</label>
+  <input id="tags" placeholder="如：教育, 可及性"/>
+  <div class="chips" id="tagChips" aria-live="polite"></div>
+  <label for="prompt">Prompt 本文</label>
+  <textarea id="prompt" rows="6" required></textarea>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+   <div style="flex:1;min-width:200px;">
+    <label for="imageFile">圖片上傳（≤2MB）</label>
+    <input type="file" id="imageFile" accept="image/*"/>
+   </div>
+   <div style="flex:1;min-width:200px;">
+    <label for="imageUrl">或圖片 URL</label>
+    <input type="url" id="imageUrl" placeholder="https://"/>
+   </div>
+  </div>
+  <label for="link">連結 URL</label>
+  <input type="url" id="link" placeholder="https://"/>
+  <div style="margin-top:1rem;">
+   <button type="submit" class="btn-primary" id="saveBtn">儲存</button>
+   <button type="button" class="btn-secondary" id="clearBtn">清空</button>
+   <button type="button" class="btn-secondary" id="demoBtn">載入範例</button>
+  </div>
+ </form>
+</section>
+<section id="history">
+ <h1>歷史紀錄 <small style="font-size:.75rem;color:var(--color-muted);">快速搜尋與重用</small></h1>
+ <input id="search" placeholder="搜尋（/ 快捷）" aria-label="搜尋"/>
+ <div id="filterTags" class="chips" aria-label="標籤篩選"></div>
+ <div id="historyList"></div>
+ <div class="pagination" id="pagination"></div>
+</section>
+<section id="settings">
+ <h1>設定/帳號 <small style="font-size:.75rem;color:var(--color-muted);">偏好與同步</small></h1>
+ <div id="accountArea">
+  <button id="loginBtn" class="btn-primary">登入 Google</button>
+  <div id="syncArea" class="hidden">
+   <p>最近同步：<span id="lastSync">尚未</span></p>
+   <button id="syncUp" class="btn-secondary">上傳到雲端</button>
+   <button id="syncDown" class="btn-secondary">從雲端拉回</button>
+   <button id="syncBoth" class="btn-primary">雙向合併</button>
+   <p id="syncStats"></p>
+  </div>
+ </div>
+ <div>
+  <h2>偏好</h2>
+  <label for="themeSelect">主題</label>
+  <select id="themeSelect">
+   <option value="system">跟隨系統</option>
+   <option value="light">淺色</option>
+   <option value="dark">深色</option>
+  </select>
+  <label for="perPage">每頁筆數</label>
+  <select id="perPage">
+   <option value="20">20</option>
+   <option value="50">50</option>
+   <option value="100">100</option>
+  </select>
+ </div>
+ <div>
+  <h2>備份/還原</h2>
+  <p style="font-size: 0.875rem; color: var(--color-muted);">注意：所有資料皆以明文形式儲存於您的瀏覽器中。請勿使用本工具儲存密碼、私鑰等高度敏感資訊。</p>
+  <button id="exportBtn" class="btn-secondary">匯出 JSON</button>
+  <input type="file" id="importFile" accept="application/json"/>
+ </div>
+</section>
+</main>
+<button id="backTop" aria-label="返回頂部">▲</button>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="onboarding" class="hidden" aria-modal="true" role="dialog">
+ <div>
+  <p>歡迎！三步驟快速上手：1. 新增一筆 2. 搜尋 3. 用標籤篩選</p>
+  <button id="onboardingBtn" class="btn-primary">開始</button>
+ </div>
+</div>
+<div id="helpModal" aria-modal="true" role="dialog">
+ <div>
+  <h2>快捷鍵</h2>
+  <ul>
+   <li>? 開關本說明</li>
+   <li>/ 搜尋</li>
+   <li>n 新增</li>
+   <li>Ctrl/Cmd+S 儲存</li>
+  </ul>
+  <button id="helpClose" class="btn-primary">關閉</button>
+ </div>
+</div>
+<script>
+/*
+PromptItem 型別說明 (資料模型)
+{
+ id: string, // uuid
+ date: string, // YYYY-MM-DD
+ name?: string,
+ author: string,
+ tags: string[],
+ prompt: string,
+ image?: {kind:"dataurl"|"url", value:string},
+ link?: string,
+ createdAt: string,
+ updatedAt: string
+}
+*/
+(()=>{ // IIFE: 模組化區塊，避免汙染全域
+// ====== 常數區 ======
+const GOOGLE_CLIENT_ID = "1083047116105-98cgs7foh807egm4pr3dok9hdlsq4pq0.apps.googleusercontent.com"; 
+const GOOGLE_API_KEY = "AIzaSyC1gpH8yAEnrTFJ_rVR_1Q4Z_Whc6YLBLM"; 
+const DB_NAME = 'promptManager';
+const STORE_NAME = 'prompts';
+const APP_VERSION = '1.1';
+const state = {
+ prompts: [],
+ page:1,
+ perPage:parseInt(localStorage.getItem('perPage')||'20',10),
+ filterTags:new Set(),
+ search:'',
+ editingId:null,
+ theme:localStorage.getItem('theme')||'system',
+ user:null,
+ lastSync:null
+};
+// ====== 工具區 ======
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+const uuid = () => crypto.randomUUID();
+const today = () => new Date().toISOString().slice(0,10);
+const showToast = msg =>{
+    const t=$('#toast');
+    t.textContent=msg;
+    t.style.display='block';
+    setTimeout(()=>t.style.display='none',3000);
+};
+const sanitizeTags = str => Array.from(new Set(str.split(/[\,\s]+/).map(s=>s.trim()).filter(Boolean)));
+const escapeHTML = str => String(str).replace(/[&<>"'\/]/g, 
+    tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+        '/': '&#x2F;'
+    }[tag] || tag));
+const highlight = (text, term) => {
+    if (!text) return '';
+    const escapedText = escapeHTML(text);
+    if (!term) return escapedText;
+    const escapedTerm = escapeHTML(term);
+    return escapedText.replace(new RegExp(escapedTerm, 'gi'), m => `<mark>${m}</mark>`);
+};
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scrollSmooth = el=> el.scrollIntoView({behavior: prefersReducedMotion?'auto':'smooth'});
+const confirmDel = msg => window.confirm(msg);
+
+// ====== IndexedDB ======
+const dbp = new Promise((resolve,reject)=>{
+ const open = indexedDB.open(DB_NAME,1);
+ open.onupgradeneeded = ()=>{
+  const db = open.result;
+  if (!db.objectStoreNames.contains(STORE_NAME)) {
+    const store = db.createObjectStore(STORE_NAME,{keyPath:'id'});
+    store.createIndex('date','date');
+    store.createIndex('tags','tags',{multiEntry:true});
+  }
+ };
+ open.onsuccess = ()=>resolve(open.result);
+ open.onerror = ()=>reject(open.error);
+});
+async function dbAll(){
+ const db=await dbp;return new Promise((res,rej)=>{
+  const tx=db.transaction(STORE_NAME,'readonly');
+  const req=tx.objectStore(STORE_NAME).getAll();
+  req.onsuccess=()=>res(req.result);
+  req.onerror=()=>rej(req.error);
+ });
+}
+async function dbPut(item){
+ const db=await dbp;return new Promise((res,rej)=>{
+  const tx=db.transaction(STORE_NAME,'readwrite');
+  tx.objectStore(STORE_NAME).put(item);
+  tx.oncomplete=()=>res();
+  tx.onerror=()=>rej(tx.error);
+ });
+}
+async function dbDelete(id){
+ const db=await dbp;return new Promise((res,rej)=>{
+  const tx=db.transaction(STORE_NAME,'readwrite');
+  tx.objectStore(STORE_NAME).delete(id);
+  tx.oncomplete=()=>res();
+  tx.onerror=()=>rej(tx.error);
+ });
+}
+async function dbClear(){
+ const db=await dbp;return new Promise((res,rej)=>{
+  const tx=db.transaction(STORE_NAME,'readwrite');
+  tx.objectStore(STORE_NAME).clear();
+  tx.oncomplete=()=>res();
+  tx.onerror=()=>rej(tx.error);
+ });
+}
+
+// ====== UI Rendering ======
+function renderTagsChips(tags){const chips=$('#tagChips');chips.innerHTML='';tags.forEach(t=>{const s=document.createElement('span');s.textContent=t;chips.appendChild(s);});}
+function renderHistory(){
+ const list=$('#historyList');
+ list.innerHTML='';
+ const filtered=state.prompts.filter(p=>{
+  const term=state.search.toLowerCase();
+  const hit = [p.name,p.author,p.tags.join(' '),p.prompt].some(f=>f && String(f).toLowerCase().includes(term));
+  const tagHit = [...state.filterTags].every(t=>p.tags.includes(t));
+  return hit && tagHit;
+ }).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+ const total=filtered.length;
+ const pages=Math.ceil(total/state.perPage)||1;
+ state.page=Math.min(state.page,pages);
+ const start=(state.page-1)*state.perPage;
+ const pageItems=filtered.slice(start,start+state.perPage);
+
+ pageItems.forEach(p=>{
+  const card=document.createElement('div');
+  card.className='card';
+  card.tabIndex=0;
+  card.id='card-'+p.id;
+
+  const h3 = document.createElement('h3');
+  h3.innerHTML = highlight(p.name || '(未命名)', state.search);
+
+  const meta = document.createElement('p');
+  meta.textContent = `${p.date} • ${p.author}`;
+  meta.style.color = 'var(--text-secondary)';
+  meta.style.fontSize = '0.875rem';
+
+  const tagsDiv = document.createElement('div');
+  tagsDiv.className = 'tags';
+  p.tags.forEach(t => {
+   const tagSpan = document.createElement('span');
+   tagSpan.dataset.tag = t;
+   tagSpan.textContent = t;
+   tagsDiv.appendChild(tagSpan);
+  });
+
+  const promptSnippet = document.createElement('p');
+  const snippetText = p.prompt.slice(0, 100) + (p.prompt.length > 100 ? '...' : '');
+  promptSnippet.innerHTML = highlight(snippetText, state.search);
+
+  const actionsDiv = document.createElement('div');
+  actionsDiv.className = 'actions';
+  actionsDiv.style.marginTop = '1rem';
+  
+  const buttons = [
+   { act: 'expand', text: '展開' },
+   { act: 'copy', text: '複製' },
+   { act: 'edit', text: '編輯' },
+   { act: 'delete', text: '刪除' },
+   { act: 'clone', text: '複製為新稿' }
+  ];
+
+  buttons.forEach(btnInfo => {
+   const button = document.createElement('button');
+   button.className = 'btn-secondary';
+   button.dataset.act = btnInfo.act;
+   button.dataset.id = p.id;
+   button.textContent = btnInfo.text;
+   button.style.marginRight = '0.5rem';
+   actionsDiv.appendChild(button);
+  });
+
+  if (p.link) {
+   const linkA = document.createElement('a');
+   linkA.href = p.link;
+   linkA.target = '_blank';
+   linkA.rel = 'noopener noreferrer';
+   linkA.textContent = '連結';
+   linkA.className = 'btn-secondary';
+   actionsDiv.appendChild(linkA);
+  }
+
+  card.append(h3, meta, tagsDiv, promptSnippet, actionsDiv);
+  list.appendChild(card);
+ });
+
+ renderPagination(pages);
+}
+function renderPagination(pages){const p=$('#pagination');p.innerHTML='';for(let i=1;i<=pages;i++){const b=document.createElement('button');b.textContent=i;b.dataset.p=i;if(i==state.page)b.disabled=true;p.appendChild(b);} }
+
+// ====== 表單操作 ======
+function resetForm(){state.editingId=null;$('#promptForm').reset();$('#date').value=today();$('#author').value = (typeof gapi !== 'undefined' && gapi.client?.getToken()) ? 'Google 使用者' : '本機';;$('#tagChips').innerHTML='';}
+async function handleSave(e){e.preventDefault();const date=$('#date').value;
+const name=$('#name').value.trim();
+const author=$('#author').value.trim()||'本機';
+const tags=sanitizeTags($('#tags').value);
+const prompt=$('#prompt').value.trim();
+const link=$('#link').value.trim();
+if(!prompt){showToast('Prompt 內容必填');return;}
+if(link && !/^https?:\/\//.test(link)){
+    showToast('連結 URL 不合法');
+    return;
+}
+ let image;
+ const file=$('#imageFile').files[0];
+ const url=$('#imageUrl').value.trim();
+ if(file){
+    if(file.size>2*1024*1024){showToast('圖片超過 2MB');return;}
+    image={kind:'dataurl',value:await fileToDataURL(file)};
+ } else if(url){
+    if(!/^https?:\/\//.test(url)){
+        showToast('圖片 URL 不合法');
+        return;
+    }
+    image={kind:'url',value:url};
+}
+ const now=new Date().toISOString();
+ const item={id:state.editingId||uuid(),date,name,author,tags,prompt,image,link,createdAt:state.editingId?undefined:now,updatedAt:now};
+ if(state.editingId){
+    const old=state.prompts.find(p=>p.id===state.editingId);
+    item.createdAt=old.createdAt;
+}
+ await dbPut(item);
+ state.prompts=await dbAll();
+ renderHistory();
+ showToast('已儲存');
+ resetForm();
+ focusCard(item.id);
+}
+async function fileToDataURL(f){return new Promise(res=>{
+ const r=new FileReader();
+ r.onload=()=>res(r.result);
+ r.readAsDataURL(f);
+});}
+function focusCard(id){const card=$('#card-'+id);if(card){scrollSmooth(card);card.focus();}}
+$('#promptForm').addEventListener('submit',handleSave);
+$('#clearBtn').addEventListener('click',resetForm);
+$('#demoBtn').addEventListener('click',loadDemo);
+$('#tags').addEventListener('input',e=>renderTagsChips(sanitizeTags(e.target.value)));
+
+// ====== 歷史操作 ======
+$('#historyList').addEventListener('click',async e=>{
+    const id=e.target.dataset.id;
+    const act=e.target.dataset.act;
+    if(!id)return;
+    const item=state.prompts.find(p=>p.id===id);
+    if(act==='expand'){
+        alert(item.prompt);
+    } else if(act==='copy'){
+        navigator.clipboard.writeText(item.prompt);
+        showToast('已複製');
+    } else if(act==='edit'){
+        state.editingId=id;
+        $('#date').value=item.date;
+        $('#name').value=item.name||'';
+        $('#author').value=item.author;
+        $('#tags').value=item.tags.join(',');
+        renderTagsChips(item.tags);
+        $('#prompt').value=item.prompt;
+        $('#link').value=item.link||'';
+        scrollSmooth($('#editor'));
+        $('#prompt').focus();
+    } else if(act==='delete'){
+        if(confirmDel('確定刪除?')){
+            await dbDelete(id);
+            state.prompts=await dbAll();
+            renderHistory();
+            showToast('已刪除');
+        }
+    } else if(act==='clone'){
+        state.editingId=null;
+        $('#date').value=item.date;
+        $('#name').value=(item.name||'')+'(複製)';
+        $('#author').value=item.author;
+        $('#tags').value=item.tags.join(',');
+        renderTagsChips(item.tags);
+        $('#prompt').value=item.prompt;
+        $('#link').value=item.link||'';
+        scrollSmooth($('#editor'));
+        $('#prompt').focus();
+    }
+});
+$('#filterTags').addEventListener('click',e=>{
+    const t=e.target.dataset.tag;
+    if(!t)return;
+    if(state.filterTags.has(t))state.filterTags.delete(t);
+    else state.filterTags.add(t);
+    renderHistory();
+});
+$('#search').addEventListener('input',e=>{
+    state.search=e.target.value;
+    renderHistory();
+});
+$('#pagination').addEventListener('click',e=>{
+    const p=e.target.dataset.p;
+    if(p){
+        state.page=parseInt(p,10);
+        renderHistory();
+        scrollSmooth($('#history'));
+    }
+});
+
+// ====== 設定區 ======
+$('#perPage').value=state.perPage;
+$('#perPage').addEventListener('change',e=>{
+    state.perPage=parseInt(e.target.value,10);
+    localStorage.setItem('perPage',state.perPage);
+    renderHistory();
+});
+function applyTheme(){
+    const t=state.theme;
+    document.body.removeAttribute('data-theme');
+    if(t!=='system'){
+        document.body.setAttribute('data-theme',t);
+    }
+    $('#themeSelect').value=t;
+}
+$('#themeSelect').addEventListener('change',e=>{
+    state.theme=e.target.value;
+    localStorage.setItem('theme',state.theme);
+    applyTheme();
+});
+$('#themeToggle').addEventListener('click',()=>{const themes=['light','dark','system'];const i=themes.indexOf(state.theme);
+state.theme=themes[(i+1)%3];
+localStorage.setItem('theme',state.theme);
+applyTheme();});
+applyTheme();
+
+// ====== 備份/還原 ======
+$('#exportBtn').addEventListener('click',async()=>{
+    const data={appVersion:APP_VERSION,exportedAt:new Date().toISOString(),items:await dbAll()};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='prompts_backup.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+});
+$('#importFile').addEventListener('change',async e=>{
+    const file=e.target.files[0];
+    if(!file)return;
+    const text=await file.text();
+    try{
+        const data=JSON.parse(text);
+        if(!Array.isArray(data.items))throw 0;
+        if(confirmDel(`${data.items.length} 筆資料將被匯入，這可能會覆蓋現有資料。確定嗎？`)){
+            for(const item of data.items){
+                await dbPut(item);
+            }
+            state.prompts=await dbAll();
+            renderHistory();
+            showToast('匯入完成');
+        }
+    }catch(err){
+        showToast('匯入失敗，檔案格式錯誤');
+    }
+});
+
+// ====== Google 登入與同步 ======
+let tokenClient;
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/drive/v3/rest';
+
+function gapiLoaded() {
+    gapi.load('client', initializeGapiClient);
+}
+
+async function initializeGapiClient() {
+    await gapi.client.init({
+        apiKey: GOOGLE_API_KEY,
+        discoveryDocs: [DISCOVERY_DOC],
+    });
+}
+
+function gisLoaded() {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: DRIVE_SCOPE,
+        callback: (tokenResponse) => {
+            if (tokenResponse && tokenResponse.access_token) {
+                gapi.client.setToken(tokenResponse);
+                showToast('已取得 Google Drive 存取權');
+                $('#loginStatus').textContent = '已登入 Google';
+                $('#loginBtn').classList.add('hidden');
+                $('#syncArea').classList.remove('hidden');
+            } else {
+                showToast('無法取得 Google Drive 存取權');
+            }
+        },
+    });
+}
+
+function initGoogle(){
+    const gapiScript = document.createElement('script');
+    gapiScript.async = true;
+    gapiScript.defer = true;
+    gapiScript.src = 'https://apis.google.com/js/api.js';
+    gapiScript.onload = gapiLoaded;
+    document.head.appendChild(gapiScript);
+
+    const gisScript = document.createElement('script');
+    gisScript.async = true;
+    gisScript.defer = true;
+    gisScript.src = 'https://accounts.google.com/gsi/client';
+    gisScript.onload = gisLoaded;
+    document.head.appendChild(gisScript);
+}
+
+function handleAuthClick() {
+    if (tokenClient) {
+        if (gapi.client.getToken() === null) {
+            tokenClient.requestAccessToken({prompt: 'consent'});
+        } else {
+            tokenClient.requestAccessToken({prompt: ''});
+        }
+    }
+}
+
+async function handleSyncUp() {
+    if (!gapi.client.getToken()) {
+        showToast('請先登入並授權');
+        handleAuthClick();
+        return;
+    }
+    showToast('上傳中，請稍候...');
+    try {
+        const localData = await dbAll();
+        const fileContent = JSON.stringify({ appVersion: APP_VERSION, exportedAt: new Date().toISOString(), items: localData }, null, 2);
+        const FILENAME = 'prompts_backup.json';
+        const searchResponse = await gapi.client.drive.files.list({ q: `name='${FILENAME}'`, spaces: 'appDataFolder', fields: 'files(id)' });
+        let fileId;
+        if (searchResponse.result.files.length > 0) {
+            fileId = searchResponse.result.files[0].id;
+        } else {
+            const createResponse = await gapi.client.drive.files.create({ resource: { name: FILENAME, parents: ['appDataFolder'] }, fields: 'id' });
+            fileId = createResponse.result.id;
+        }
+        await gapi.client.request({
+            path: `/upload/drive/v3/files/${fileId}`,
+            method: 'PATCH',
+            params: { uploadType: 'media' },
+            headers: { 'Content-Type': 'application/json' },
+            body: fileContent,
+        });
+        state.lastSync = new Date().toLocaleString();
+        $('#lastSync').textContent = state.lastSync;
+        showToast('同步上傳成功！');
+    } catch (err) {
+        console.error('Upload failed', err);
+        const error = err.result?.error;
+        showToast(`上傳失敗: ${error?.message || '請檢查主控台'}`);
+    }
+}
+
+async function handleSyncDown() {
+    if (!gapi.client.getToken()) {
+        showToast('請先登入並授權');
+        handleAuthClick();
+        return;
+    }
+    if (!confirm('確定要從雲端拉回資料嗎？\n這將會覆蓋所有本地未上傳的變更！')) {
+        return;
+    }
+    showToast('下載中，請稍候...');
+    try {
+        const FILENAME = 'prompts_backup.json';
+        const searchResponse = await gapi.client.drive.files.list({ q: `name='${FILENAME}'`, spaces: 'appDataFolder', fields: 'files(id)' });
+        if (searchResponse.result.files.length === 0) {
+            showToast('在雲端找不到備份檔案。');
+            return;
+        }
+        const fileId = searchResponse.result.files[0].id;
+        const fileResponse = await gapi.client.drive.files.get({ fileId: fileId, alt: 'media' });
+        const data = JSON.parse(fileResponse.body);
+        if (!Array.isArray(data.items)) {
+            throw new Error('雲端備份檔案格式不正確。');
+        }
+        await dbClear();
+        for (const item of data.items) {
+            await dbPut(item);
+        }
+        state.prompts = await dbAll();
+        renderHistory();
+        state.lastSync = new Date().toLocaleString();
+        $('#lastSync').textContent = state.lastSync;
+        showToast('同步下載成功！');
+    } catch (err) {
+        console.error('Download failed', err);
+        const error = err.result?.error;
+        showToast(`下載失敗: ${error?.message || err.message || '請檢查主控台'}`);
+    }
+}
+
+async function handleSyncBoth() {
+    if (!gapi.client.getToken()) {
+        showToast('請先登入並授權');
+        handleAuthClick();
+        return;
+    }
+    if (!confirm('雙向合併將結合雲端與本地的變更。\n若有衝突，將保留時間較新的版本。\n確定要開始嗎？')) {
+        return;
+    }
+    showToast('合併同步中，請稍候...');
+    try {
+        const FILENAME = 'prompts_backup.json';
+        let remoteItems = [];
+        const searchResponse = await gapi.client.drive.files.list({ q: `name='${FILENAME}'`, spaces: 'appDataFolder', fields: 'files(id)' });
+        if (searchResponse.result.files.length > 0) {
+            const fileId = searchResponse.result.files[0].id;
+            const fileResponse = await gapi.client.drive.files.get({ fileId: fileId, alt: 'media' });
+            const remoteData = JSON.parse(fileResponse.body);
+            if (Array.isArray(remoteData.items)) {
+                remoteItems = remoteData.items;
+            }
+        }
+        const localItems = await dbAll();
+        const mergedPrompts = new Map();
+        const allItems = [...localItems, ...remoteItems];
+        for (const item of allItems) {
+            if (!item.id || !item.updatedAt) continue;
+            const existing = mergedPrompts.get(item.id);
+            if (!existing || new Date(item.updatedAt) > new Date(existing.updatedAt)) {
+                mergedPrompts.set(item.id, item);
+            }
+        }
+        const finalItems = Array.from(mergedPrompts.values());
+        await dbClear();
+        for (const item of finalItems) {
+            await dbPut(item);
+        }
+        state.prompts = await dbAll();
+        renderHistory();
+        const fileContent = JSON.stringify({ appVersion: APP_VERSION, exportedAt: new Date().toISOString(), items: finalItems }, null, 2);
+        let fileId;
+        const uploadSearchResponse = await gapi.client.drive.files.list({ q: `name='${FILENAME}'`, spaces: 'appDataFolder', fields: 'files(id)' });
+        if (uploadSearchResponse.result.files.length > 0) {
+            fileId = uploadSearchResponse.result.files[0].id;
+        } else {
+            const createResponse = await gapi.client.drive.files.create({ resource: { name: FILENAME, parents: ['appDataFolder'] }, fields: 'id' });
+            fileId = createResponse.result.id;
+        }
+        await gapi.client.request({
+            path: `/upload/drive/v3/files/${fileId}`, method: 'PATCH',
+            params: { uploadType: 'media' }, headers: { 'Content-Type': 'application/json' },
+            body: fileContent,
+        });
+        state.lastSync = new Date().toLocaleString();
+        $('#lastSync').textContent = state.lastSync;
+        showToast('雙向合併同步成功！');
+    } catch (err) {
+        console.error('Merge sync failed', err);
+        const error = err.result?.error;
+        showToast(`合併失敗: ${error?.message || err.message || '請檢查主控台'}`);
+    }
+}
+
+$('#loginBtn').addEventListener('click', handleAuthClick);
+$('#syncUp').addEventListener('click', handleSyncUp);
+$('#syncDown').addEventListener('click', handleSyncDown);
+$('#syncBoth').addEventListener('click', handleSyncBoth);
+
+initGoogle();
+
+// ====== Onboarding ======
+if(!localStorage.getItem('onboarded')){$('#onboarding').classList.remove('hidden');}
+$('#onboardingBtn').addEventListener('click',()=>{
+    $('#onboarding').classList.add('hidden');
+    localStorage.setItem('onboarded','1');
+});
+
+// ====== 快捷鍵 ======
+document.addEventListener('keydown',e=>{
+    if(e.key==='/' && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){
+        e.preventDefault();
+        $('#search').focus();
+    }
+    else if(e.key==='n'){
+        e.preventDefault();
+        resetForm();
+        scrollSmooth($('#editor'));
+        $('#prompt').focus();
+    }
+    else if((e.ctrlKey||e.metaKey)&&e.key==='s'){
+        e.preventDefault();
+        $('#saveBtn').click();
+    }
+    else if(e.key==='?'){
+        toggleHelp();
+    }
+});
+function toggleHelp(){
+    const m=$('#helpModal');
+    m.style.display=m.style.display==='flex'?'none':'flex';
+}
+$('#helpClose').addEventListener('click',toggleHelp);
+
+// ====== 返回頂部 ======
+window.addEventListener('scroll',()=>{
+    $('#backTop').style.display=window.scrollY>200?'flex':'none';
+});
+$('#backTop').addEventListener('click',()=>scrollSmooth(document.body));
+
+// ====== Demo 資料 ======
+async function loadDemo(){
+    if (!confirm('確定要載入範例資料嗎？')) return;
+    const demos=[
+     {name:'教育示例',tags:['教育'],prompt:'以5歲小孩能理解的方式解釋什麼是黑洞',author:'Alice'},
+     {name:'設計靈感',tags:['設計','靈感'],prompt:'為一個咖啡品牌生成 10 種 Logo 設計概念',author:'Bob'},
+     {name:'旅行計畫',tags:['旅行'],prompt:'安排一個輕鬆的台北三日遊行程，包含至少一個博物館和一個夜市',author:'Cat'},
+     {name:'程式碼審查',tags:['程式'],prompt:'審查下列 JS 程式碼的潛在 bug：\nfunction sum(a, b) { return a + b; }',author:'Dev'},
+     {name:'健康飲食',tags:['健康'],prompt:'提供一份適合健身人士的一週高蛋白素食菜單',author:'Eva'},
+     {name:'語言學習',tags:['語言'],prompt:'給我 10 個在餐廳點餐時會用到的西班牙語常用句，並附上中文翻譯',author:'Fox'}
+    ];
+    for(const d of demos){
+        const now=new Date().toISOString();
+        await dbPut({...d,
+            id:uuid(),
+            date:today(),
+            link:'',
+            image:null,
+            createdAt:now,
+            updatedAt:now
+        });
+    }
+ state.prompts=await dbAll();
+ renderHistory();
+ showToast('已載入範例');
+}
+
+// ====== 初始化 ======
+resetForm();
+(async()=>{state.prompts=await dbAll();renderHistory();})();
+})();
+</script>
+</body>
+</html>
